@@ -1,0 +1,420 @@
+<!DOCTYPE html> <html lang="pt-BR"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Design Digital & IA - Portfólio Profissional</title> <!-- Tailwind CSS --> <script src="https://cdn.tailwindcss.com"></script> <!-- Alpine.js --> <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> <!-- Google Fonts --> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"> <!-- Lucide Icons --> <script src="https://unpkg.com/lucide@latest"></script> <script> tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { 'poppins': ['Poppins', 'sans-serif'], }, colors: { dark: { 900: '#0a0a0f', 800: '#12121a', 700: '#1a1a25', 600: '#252535', }, accent: { purple: '#8b5cf6', pink: '#ec4899', cyan: '#06b6d4', } }, animation: { 'float': 'float 6s ease-in-out infinite', 'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite', 'gradient': 'gradient 8s linear infinite', }, keyframes: { float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' }, }, gradient: { '0%, 100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' }, } } } } } </script> <style> * { font-family: 'Poppins', sans-serif; } body { background: linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%); min-height: 100vh; } .glass { background: rgba(26, 26, 37, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); } .glass-strong { background: rgba(18, 18, 26, 0.95); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid rgba(139, 92, 246, 0.2); } .gradient-text { background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; } .gradient-border { position: relative; background: linear-gradient(135deg, #1a1a25 0%, #252535 100%); } .gradient-border::before { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; } .glow { box-shadow: 0 0 40px rgba(139, 92, 246, 0.3), 0 0 80px rgba(236, 72, 153, 0.2); } .card-hover { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); } .card-hover:hover { transform: translateY(-10px); box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.4); } /* Estilos apenas visíveis no modo admin */ .admin-only { display: none !important; } .admin-mode .admin-only { display: flex !important; } .admin-mode .admin-only-inline { display: inline-flex !important; } .admin-mode .admin-only-block { display: block !important; } .admin-mode .admin-only-grid { display: grid !important; } /* Elementos editáveis - só no modo admin */ .editable { border: 2px dashed transparent; transition: all 0.3s ease; border-radius: 4px; padding: 2px 6px; } .admin-mode .editable { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); cursor: text; } .admin-mode .editable:hover { background: rgba(139, 92, 246, 0.2); } /* Inputs de edição de imagem - só no modo admin */ .image-edit-input { display: none; } .admin-mode .image-edit-input { display: block; } .whatsapp-float { animation: pulse 2s infinite; } @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } } .scroll-reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; } .scroll-reveal.visible { opacity: 1; transform: translateY(0); } .bg-grid { background-image: linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px); background-size: 50px 50px; } .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 8s ease-in-out infinite; } input:focus, textarea:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); } </style> <base target="_blank"> </head> <body class="text-gray-100 overflow-x-hidden" x-data="portfolioApp()" x-init="init()"> <!-- Background Effects --> <div class="fixed inset-0 pointer-events-none z-0"> <div class="orb w-96 h-96 bg-purple-600 top-0 left-0"></div> <div class="orb w-80 h-80 bg-pink-600 top-1/3 right-0" style="animation-delay: -2s;"></div> <div class="orb w-72 h-72 bg-cyan-600 bottom-0 left-1/3" style="animation-delay: -4s;"></div> <div class="absolute inset-0 bg-grid"></div> </div> <!-- Admin Login Modal --> <div x-show="showLoginModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" style="display: none;"> <div class="glass-strong rounded-2xl p-8 w-full max-w-md mx-4" @click.away="showLoginModal = false"> <div class="flex items-center gap-3 mb-6"> <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center"> <i data-lucide="shield" class="w-6 h-6 text-white"></i> </div> <div> <h3 class="text-xl font-bold gradient-text">Acesso Administrativo</h3> <p class="text-sm text-gray-400">Apenas administradores podem editar</p> </div> </div> <div class="space-y-4"> <div> <label class="block text-sm text-gray-400 mb-2">Senha de Administrador</label> <input type="password" x-model="adminPassword" @keyup.enter="checkPassword()" class="w-full px-4 py-3 rounded-xl bg-dark-700 border border-dark-600 text-white placeholder-gray-500" placeholder="Digite a senha"> </div> <p x-show="loginError" x-text="loginError" class="text-red-400 text-sm"></p> <button @click="checkPassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:opacity-90 transition"> <i data-lucide="log-in" class="w-5 h-5 inline mr-2"></i> Entrar como Admin </button> <button @click="showLoginModal = false" class="w-full py-3 rounded-xl border border-dark-600 text-gray-400 hover:text-white transition"> Cancelar </button> </div> </div> </div> <!-- Admin Panel (Fixed - só aparece no modo admin) --> <div x-show="isAdmin" x-transition class="admin-only fixed top-20 right-4 z-40 glass-strong rounded-xl p-4 space-y-3 w-72" style="display: none;"> <div class="flex items-center gap-2 mb-3 pb-3 border-b border-white/10"> <i data-lucide="shield-check" class="w-5 h-5 text-green-400"></i> <span class="font-semibold text-green-400">Modo Administrador Ativo</span> </div> <div class="text-xs text-gray-400 space-y-2"> <p class="flex items-center gap-2"> <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-purple-400"></i> Clique em qualquer texto para editar </p> <p class="flex items-center gap-2"> <i data-lucide="image" class="w-4 h-4 text-cyan-400"></i> Campos de URL aparecerão abaixo das imagens </p> </div> <div class="space-y-2 pt-3 border-t border-white/10"> <button @click="addNewService()" class="admin-only w-full py-2 px-3 rounded-lg bg-purple-600/20 border border-purple-500/50 text-purple-300 text-sm items-center justify-center gap-2 hover:bg-purple-600/30 transition"> <i data-lucide="plus" class="w-4 h-4"></i> Adicionar Serviço </button> <button @click="addNewGalleryItem()" class="admin-only w-full py-2 px-3 rounded-lg bg-cyan-600/20 border border-cyan-500/50 text-cyan-300 text-sm items-center justify-center gap-2 hover:bg-cyan-600/30 transition"> <i data-lucide="image-plus" class="w-4 h-4"></i> Adicionar à Galeria </button> <button @click="addNewStat()" class="admin-only w-full py-2 px-3 rounded-lg bg-pink-600/20 border border-pink-500/50 text-pink-300 text-sm items-center justify-center gap-2 hover:bg-pink-600/30 transition"> <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Adicionar Estatística </button> </div> <div class="space-y-2 pt-3 border-t border-white/10"> <button @click="saveToLocalStorage()" class="w-full py-2 px-3 rounded-lg bg-green-600/20 border border-green-500/50 text-green-300 text-sm items-center justify-center gap-2 hover:bg-green-600/30 transition"> <i data-lucide="save" class="w-4 h-4"></i> Salvar Alterações </button> <button @click="exportData()" class="admin-only w-full py-2 px-3 rounded-lg bg-blue-600/20 border border-blue-500/50 text-blue-300 text-sm items-center justify-center gap-2 hover:bg-blue-600/30 transition"> <i data-lucide="download" class="w-4 h-4"></i> Exportar Dados </button> </div> <div class="pt-3 border-t border-white/10"> <button @click="resetToDefault()" class="w-full py-2 px-3 rounded-lg bg-red-600/20 border border-red-500/50 text-red-300 text-sm items-center justify-center gap-2 hover:bg-red-600/30 transition"> <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Restaurar Padrão </button> <button @click="logout()" class="w-full mt-2 py-2 px-3 rounded-lg border border-dark-600 text-gray-400 text-sm hover:text-white hover:bg-white/5 transition"> <i data-lucide="log-out" class="w-4 h-4 inline mr-2"></i> Sair do Modo Admin </button> </div> </div> <!-- Admin Toggle Button --> <button @click="toggleAdminMode()" class="fixed top-4 right-4 z-50 p-3 rounded-full glass hover:bg-purple-600/20 transition-all duration-300 group" :class="isAdmin ? 'bg-purple-600/30' : ''" title="Acesso Administrativo"> <i data-lucide="settings" class="w-5 h-5 text-gray-400 group-hover:text-purple-400" :class="isAdmin ? 'text-purple-400' : ''"></i> </button> <!-- Navigation --> <nav class="fixed top-0 left-0 right-0 z-30 glass border-b border-white/5"> <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"> <div class="flex items-center justify-between h-16"> <div class="flex items-center gap-3"> <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center"> <i data-lucide="sparkles" class="w-5 h-5 text-white"></i> </div> <span class="text-xl font-bold editable" contenteditable="false" @blur="updateContent('brandName', $event)" x-text="content.brandName"></span> </div> <div class="hidden md:flex items-center gap-8"> <a href="#servicos" class="text-gray-400 hover:text-white transition">Serviços</a> <a href="#portfolio" class="text-gray-400 hover:text-white transition">Portfólio</a> <a href="#sobre" class="text-gray-400 hover:text-white transition">Sobre</a> <a href="#contato" class="px-5 py-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium hover:shadow-lg hover:shadow-purple-500/30 transition"> Contato </a> </div> </div> </div> </nav> <!-- Hero Section --> <section class="relative min-h-screen flex items-center justify-center pt-20 px-4"> <div class="max-w-6xl mx-auto text-center relative z-10"> <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8 scroll-reveal"> <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> <span class="text-sm text-gray-300 editable" contenteditable="false" @blur="updateContent('heroBadge', $event)" x-text="content.heroBadge"></span> </div> <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight scroll-reveal" style="transition-delay: 0.1s;"> <span class="editable" contenteditable="false" @blur="updateContent('heroTitle1', $event)" x-text="content.heroTitle1"></span> <span class="gradient-text editable" contenteditable="false" @blur="updateContent('heroTitle2', $event)" x-text="content.heroTitle2"></span> </h1> <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10 scroll-reveal editable" style="transition-delay: 0.2s;" contenteditable="false" @blur="updateContent('heroSubtitle', $event)" x-text="content.heroSubtitle"></p> <div class="flex flex-col sm:flex-row items-center justify-center gap-4 scroll-reveal" style="transition-delay: 0.3s;"> <a :href="whatsappLink" target="_blank" class="group px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold text-lg flex items-center gap-3 hover:shadow-xl hover:shadow-green-500/30 transition-all duration-300 hover:-translate-y-1"> <i data-lucide="message-circle" class="w-6 h-6"></i> <span class="editable" contenteditable="false" @blur="updateContent('heroCta', $event)" x-text="content.heroCta"></span> </a> <a href="#servicos" class="px-8 py-4 rounded-full border border-white/20 text-white font-semibold text-lg flex items-center gap-3 hover:bg-white/5 transition-all duration-300"> <span class="editable" contenteditable="false" @blur="updateContent('heroCta2', $event)" x-text="content.heroCta2"></span> <i data-lucide="arrow-down" class="w-5 h-5"></i> </a> </div> <!-- Stats --> <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 scroll-reveal" style="transition-delay: 0.4s;"> <template x-for="(stat, index) in content.stats" :key="index"> <div class="glass rounded-2xl p-6 text-center relative group"> <!-- Botão excluir - só visível no modo admin --> <button @click="deleteStat(index)" class="admin-only absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white items-center justify-center hover:bg-red-600 transition z-10"> <i data-lucide="x" class="w-3 h-3"></i> </button> <div class="text-3xl sm:text-4xl font-bold gradient-text mb-2 editable" contenteditable="false" @blur="updateStat(index, 'value', $event)" x-text="stat.value"></div> <div class="text-sm text-gray-400 editable" contenteditable="false" @blur="updateStat(index, 'label', $event)" x-text="stat.label"></div> </div> </template> </div> </div> </section> <!-- Services Section --> <section id="servicos" class="relative py-24 px-4"> <div class="max-w-7xl mx-auto"> <div class="text-center mb-16 scroll-reveal"> <span class="inline-block px-4 py-2 rounded-full glass text-purple-400 text-sm font-medium mb-4 editable" contenteditable="false" @blur="updateContent('servicesBadge', $event)" x-text="content.servicesBadge"></span> <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 editable" contenteditable="false" @blur="updateContent('servicesTitle', $event)" x-text="content.servicesTitle"></h2> <p class="text-gray-400 max-w-2xl mx-auto editable" contenteditable="false" @blur="updateContent('servicesSubtitle', $event)" x-text="content.servicesSubtitle"></p> </div> <div class="grid md:grid-cols-2 gap-6"> <template x-for="(service, index) in content.services" :key="index"> <div class="gradient-border rounded-2xl p-8 card-hover relative group scroll-reveal" :style="`transition-delay: ${index * 0.1}s`"> <!-- Botão excluir - só visível no modo admin --> <button @click="deleteService(index)" class="admin-only absolute top-4 right-4 w-8 h-8 rounded-full bg-red-500/20 border border-red-500/50 text-red-400 items-center justify-center hover:bg-red-500 hover:text-white transition z-10"> <i data-lucide="trash-2" class="w-4 h-4"></i> </button> <div class="w-14 h-14 rounded-xl bg-gradient-to-br mb-6 flex items-center justify-center" :class="service.gradient"> <i :data-lucide="service.icon" class="w-7 h-7 text-white"></i> </div> <h3 class="text-xl font-bold mb-3 editable" contenteditable="false" @blur="updateService(index, 'title', $event)" x-text="service.title"></h3> <p class="text-gray-400 mb-6 editable" contenteditable="false" @blur="updateService(index, 'description', $event)" x-text="service.description"></p> <!-- Input de imagem - só visível no modo admin --> <div class="image-edit-input mb-4"> <label class="text-xs text-gray-500 mb-1 block">URL da imagem de fundo:</label> <input type="text" :value="service.image" @blur="updateService(index, 'image', $event)" class="w-full px-3 py-2 rounded-lg bg-dark-700 border border-dark-600 text-xs text-gray-400" placeholder="https://..."> </div> <!-- Botão WhatsApp - visível para todos --> <a :href="whatsappLinkWithMessage(service.title)" target="_blank" class="w-full py-3 rounded-xl bg-gradient-to-r from-green-500 to-green-600 text-white font-medium text-center hover:shadow-lg hover:shadow-green-500/30 transition flex items-center justify-center gap-2"> <i data-lucide="message-circle" class="w-5 h-5"></i> <span>Solicitar Orçamento</span> </a> </div> </template> </div> </div> </section> <!-- Portfolio/Gallery Section --> <section id="portfolio" class="relative py-24 px-4"> <div class="max-w-7xl mx-auto"> <div class="text-center mb-16 scroll-reveal"> <span class="inline-block px-4 py-2 rounded-full glass text-cyan-400 text-sm font-medium mb-4 editable" contenteditable="false" @blur="updateContent('portfolioBadge', $event)" x-text="content.portfolioBadge"></span> <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 editable" contenteditable="false" @blur="updateContent('portfolioTitle', $event)" x-text="content.portfolioTitle"></h2> <p class="text-gray-400 max-w-2xl mx-auto editable" contenteditable="false" @blur="updateContent('portfolioSubtitle', $event)" x-text="content.portfolioSubtitle"></p> </div> <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> <template x-for="(item, index) in content.gallery" :key="index"> <div class="group relative rounded-2xl overflow-hidden glass scroll-reveal" :style="`transition-delay: ${index * 0.1}s`"> <!-- Botão excluir - só visível no modo admin --> <button @click="deleteGalleryItem(index)" class="admin-only absolute top-3 right-3 w-8 h-8 rounded-full bg-red-500 text-white items-center justify-center hover:bg-red-600 transition z-20"> <i data-lucide="x" class="w-4 h-4"></i> </button> <div class="aspect-square overflow-hidden"> <img :src="item.image" :alt="item.title" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"> </div> <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6"> <span class="text-xs text-purple-400 font-medium mb-2 editable" contenteditable="false" @blur="updateGalleryItem(index, 'category', $event)" x-text="item.category"></span> <h4 class="text-lg font-bold editable" contenteditable="false" @blur="updateGalleryItem(index, 'title', $event)" x-text="item.title"></h4> </div> <!-- Input de imagem - só visível no modo admin --> <div class="image-edit-input absolute bottom-3 left-3 right-3"> <input type="text" :value="item.image" @blur="updateGalleryItem(index, 'image', $event)" class="w-full px-3 py-2 rounded-lg bg-dark-700/90 border border-dark-600 text-xs text-gray-400" placeholder="URL da imagem"> </div> </div> </template> </div> </div> </section> <!-- About Section --> <section id="sobre" class="relative py-24 px-4"> <div class="max-w-7xl mx-auto"> <div class="grid lg:grid-cols-2 gap-12 items-center"> <div class="scroll-reveal"> <span class="inline-block px-4 py-2 rounded-full glass text-pink-400 text-sm font-medium mb-4 editable" contenteditable="false" @blur="updateContent('aboutBadge', $event)" x-text="content.aboutBadge"></span> <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 editable" contenteditable="false" @blur="updateContent('aboutTitle', $event)" x-text="content.aboutTitle"></h2> <div class="space-y-4 text-gray-400"> <p class="editable" contenteditable="false" @blur="updateContent('aboutText1', $event)" x-text="content.aboutText1"></p> <p class="editable" contenteditable="false" @blur="updateContent('aboutText2', $event)" x-text="content.aboutText2"></p> </div> <!-- Tags - só administrador pode editar --> <div class="mt-8 flex flex-wrap gap-3"> <template x-for="(tag, index) in content.aboutTags" :key="index"> <span class="px-4 py-2 rounded-full glass text-sm text-purple-300 flex items-center gap-2"> <span class="editable" contenteditable="false" @blur="updateAboutTag(index, $event)" x-text="tag"></span> <button @click="deleteAboutTag(index)" class="admin-only text-red-400 hover:text-red-300"> <i data-lucide="x" class="w-3 h-3"></i> </button> </span> </template> <button @click="addNewAboutTag()" class="admin-only px-4 py-2 rounded-full border border-dashed border-purple-500/50 text-purple-400 text-sm items-center gap-2 hover:bg-purple-500/10 transition"> <i data-lucide="plus" class="w-4 h-4"></i> <span>Adicionar Tag</span> </button> </div> </div> <div class="relative scroll-reveal" style="transition-delay: 0.2s;"> <div class="aspect-square rounded-3xl overflow-hidden glass relative"> <img :src="content.aboutImage" alt="Sobre" class="w-full h-full object-cover"> <!-- Input de imagem - só visível no modo admin --> <div class="image-edit-input absolute bottom-4 left-4 right-4"> <label class="text-xs text-gray-500 mb-1 block">URL da imagem:</label> <input type="text" :value="content.aboutImage" @blur="updateContent('aboutImage', $event)" class="w-full px-4 py-3 rounded-xl bg-dark-700/90 border border-dark-600 text-sm text-gray-400" placeholder="URL da imagem"> </div> </div> <div class="absolute -bottom-6 -left-6 w-32 h-32 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center"> <div class="text-center text-white"> <div class="text-3xl font-bold editable" contenteditable="false" @blur="updateContent('aboutExperience', $event)" x-text="content.aboutExperience"></div> <div class="text-xs editable" contenteditable="false" @blur="updateContent('aboutExperienceLabel', $event)" x-text="content.aboutExperienceLabel"></div> </div> </div> </div> </div> </div> </section> <!-- CTA Section --> <section id="contato" class="relative py-24 px-4"> <div class="max-w-4xl mx-auto"> <div class="glass-strong rounded-3xl p-8 sm:p-12 md:p-16 text-center relative overflow-hidden scroll-reveal"> <div class="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-pink-600/20"></div> <div class="absolute top-0 right-0 w-64 h-64 bg-purple-600/30 rounded-full filter blur-3xl"></div> <div class="absolute bottom-0 left-0 w-64 h-64 bg-pink-600/30 rounded-full filter blur-3xl"></div> <div class="relative z-10"> <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 editable" contenteditable="false" @blur="updateContent('ctaTitle', $event)" x-text="content.ctaTitle"></h2> <p class="text-gray-400 mb-8 max-w-xl mx-auto editable" contenteditable="false" @blur="updateContent('ctaSubtitle', $event)" x-text="content.ctaSubtitle"></p> <a :href="whatsappLink" target="_blank" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold text-lg hover:shadow-xl hover:shadow-green-500/30 transition-all duration-300 hover:-translate-y-1"> <i data-lucide="message-circle" class="w-6 h-6"></i> <span class="editable" contenteditable="false" @blur="updateContent('ctaButton', $event)" x-text="content.ctaButton"></span> </a> <div class="mt-8 flex items-center justify-center gap-6 text-gray-400"> <div class="flex items-center gap-2"> <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i> <span class="text-sm editable" contenteditable="false" @blur="updateContent('ctaFeature1', $event)" x-text="content.ctaFeature1"></span> </div> <div class="flex items-center gap-2"> <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i> <span class="text-sm editable" contenteditable="false" @blur="updateContent('ctaFeature2', $event)" x-text="content.ctaFeature2"></span> </div> <div class="flex items-center gap-2"> <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i> <span class="text-sm editable" contenteditable="false" @blur="updateContent('ctaFeature3', $event)" x-text="content.ctaFeature3"></span> </div> </div> </div> </div> </div> </section> <!-- Footer --> <footer class="relative py-12 px-4 border-t border-white/5"> <div class="max-w-7xl mx-auto"> <div class="grid md:grid-cols-4 gap-8 mb-12"> <div class="md:col-span-2"> <div class="flex items-center gap-3 mb-4"> <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center"> <i data-lucide="sparkles" class="w-5 h-5 text-white"></i> </div> <span class="text-xl font-bold editable" contenteditable="false" @blur="updateContent('brandName', $event)" x-text="content.brandName"></span> </div> <p class="text-gray-400 max-w-sm editable" contenteditable="false" @blur="updateContent('footerDescription', $event)" x-text="content.footerDescription"></p> </div> <div> <h4 class="font-semibold mb-4 editable" contenteditable="false" @blur="updateContent('footerLinksTitle', $event)" x-text="content.footerLinksTitle"></h4> <ul class="space-y-2"> <template x-for="(link, index) in content.footerLinks" :key="index"> <li class="flex items-center justify-between group"> <a :href="link.url" class="text-gray-400 hover:text-white transition" x-text="link.label"></a> <button @click="deleteFooterLink(index)" class="admin-only text-red-400 hover:text-red-300 opacity-0 group-hover:opacity-100 transition"> <i data-lucide="x" class="w-4 h-4"></i> </button> </li> </template> </ul> <button @click="addNewFooterLink()" class="admin-only mt-3 text-sm text-purple-400 items-center gap-2 hover:text-purple-300 transition"> <i data-lucide="plus" class="w-4 h-4"></i> <span>Adicionar Link</span> </button> </div> <div> <h4 class="font-semibold mb-4 editable" contenteditable="false" @blur="updateContent('footerContactTitle', $event)" x-text="content.footerContactTitle"></h4> <ul class="space-y-3"> <li class="flex items-center gap-3 text-gray-400"> <i data-lucide="phone" class="w-5 h-5 text-purple-400"></i> <span class="editable" contenteditable="false" @blur="updateContent('footerPhone', $event)" x-text="content.footerPhone"></span> </li> <li class="flex items-center gap-3 text-gray-400"> <i data-lucide="mail" class="w-5 h-5 text-purple-400"></i> <span class="editable" contenteditable="false" @blur="updateContent('footerEmail', $event)" x-text="content.footerEmail"></span> </li> <li class="flex items-center gap-3 text-gray-400"> <i data-lucide="map-pin" class="w-5 h-5 text-purple-400"></i> <span class="editable" contenteditable="false" @blur="updateContent('footerLocation', $event)" x-text="content.footerLocation"></span> </li> </ul> </div> </div> <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4"> <p class="text-gray-500 text-sm editable" contenteditable="false" @blur="updateContent('footerCopyright', $event)" x-text="content.footerCopyright"></p> <div class="flex items-center gap-4"> <template x-for="(social, index) in content.socialLinks" :key="index"> <a :href="social.url" target="_blank" class="w-10 h-10 rounded-full glass flex items-center justify-center text-gray-400 hover:text-white hover:bg-purple-600/20 transition relative group"> <i :data-lucide="social.icon" class="w-5 h-5"></i> <button @click.prevent="deleteSocialLink(index)" class="admin-only absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white items-center justify-center"> <i data-lucide="x" class="w-2 h-2"></i> </button> </a> </template> <button @click="addNewSocialLink()" class="admin-only w-10 h-10 rounded-full border border-dashed border-purple-500/50 items-center justify-center text-purple-400 hover:bg-purple-500/10 transition"> <i data-lucide="plus" class="w-5 h-5"></i> </button> </div> </div> </div> </footer> <!-- WhatsApp Float Button --> <a :href="whatsappLink" target="_blank" class="fixed bottom-6 right-6 z-40 w-16 h-16 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white flex items-center justify-center shadow-xl shadow-green-500/30 whatsapp-float hover:scale-110 transition-transform" title="Falar no WhatsApp"> <i data-lucide="message-circle" class="w-8 h-8"></i> </a> <script> // Default content const defaultContent = { brandName: 'Design Digital Pro', heroBadge: 'Disponível para projetos', heroTitle1: 'Transforme suas ideias em ', heroTitle2: 'realidade visual', heroSubtitle: 'Especialista em Geração de Imagens com IA, Melhoria de Qualidade, Criação de Logomarcas e Design para Redes Sociais.', heroCta: 'Solicitar Orçamento', heroCta2: 'Ver Serviços', servicesBadge: 'Nossos Serviços', servicesTitle: 'Soluções Criativas para seu Negócio', servicesSubtitle: 'Oferecemos serviços profissionais de design digital utilizando as mais avançadas tecnologias de IA.', portfolioBadge: 'Portfólio', portfolioTitle: 'Trabalhos Realizados', portfolioSubtitle: 'Confira alguns dos projetos que já desenvolvi para clientes satisfeitos.', aboutBadge: 'Sobre Mim', aboutTitle: 'Paixão por Design e Tecnologia', aboutText1: 'Sou um designer digital especializado em criar visuais impactantes utilizando inteligência artificial e ferramentas profissionais de edição.', aboutText2: 'Meu objetivo é transformar suas ideias em imagens de alta qualidade que destacam sua marca e comunicam sua mensagem de forma eficaz.', aboutImage: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=800&fit=crop', aboutExperience: '5+', aboutExperienceLabel: 'Anos de Experiência', ctaTitle: 'Pronto para começar seu projeto?', ctaSubtitle: 'Entre em contato agora mesmo e vamos transformar suas ideias em realidade visual.', ctaButton: 'Falar no WhatsApp', ctaFeature1: 'Atendimento Rápido', ctaFeature2: 'Orçamento Grátis', ctaFeature3: 'Entrega Garantida', footerDescription: 'Transformando ideias em realidade visual com criatividade e tecnologia de ponta.', footerLinksTitle: 'Links Rápidos', footerContactTitle: 'Contato', footerPhone: '(99) 98816-8488', footerEmail: 'contato@designdigital.pro', footerLocation: 'Brasil', footerCopyright: '© 2025 Design Digital Pro. Todos os direitos reservados.', stats: [ { value: '500+', label: 'Projetos Entregues' }, { value: '100%', label: 'Clientes Satisfeitos' }, { value: '24h', label: 'Entrega Rápida' }, { value: '5★', label: 'Avaliação Média' } ], services: [ { icon: 'wand-2', gradient: 'from-purple-600 to-purple-800', title: 'Geração de Imagens com IA', description: 'Crie imagens únicas e exclusivas utilizando tecnologia de inteligência artificial de última geração. Perfeito para ilustrações, conceitos visuais e arte digital.', image: '' }, { icon: 'image-plus', gradient: 'from-pink-600 to-pink-800', title: 'Melhoria de Qualidade', description: 'Upscale, restauração e melhoria de imagens. Transforme fotos antigas ou de baixa qualidade em imagens nítidas e profissionais.', image: '' }, { icon: 'palette', gradient: 'from-cyan-600 to-cyan-800', title: 'Criação de Logomarcas', description: 'Desenvolvimento de identidades visuais completas. Logotipos profissionais que representam a essência da sua marca.', image: '' }, { icon: 'share-2', gradient: 'from-orange-600 to-orange-800', title: 'Design para Redes Sociais', description: 'Posts, stories, capas e banners otimizados para todas as plataformas sociais. Aumente seu engajamento com designs profissionais.', image: '' } ], gallery: [ { image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&h=600&fit=crop', category: 'IA Generativa', title: 'Arte Digital Abstrata' }, { image: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=600&h=600&fit=crop', category: 'Restauração', title: 'Foto Restaurada' }, { image: 'https://images.unsplash.com/photo-1634942537034-2531766767d1?w=600&h=600&fit=crop', category: 'Logo Design', title: 'Identidade Visual' }, { image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600&h=600&fit=crop', category: 'Social Media', title: 'Post Instagram' }, { image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600&h=600&fit=crop', category: 'IA Generativa', title: 'Ilustração Conceitual' }, { image: 'https://images.unsplash.com/photo-1561998338-13ad7883b20f?w=600&h=600&fit=crop', category: 'Melhoria', title: 'Upscale 4K' } ], aboutTags: ['Photoshop', 'Illustrator', 'Midjourney', 'Stable Diffusion', 'Design Gráfico'], footerLinks: [ { label: 'Serviços', url: '#servicos' }, { label: 'Portfólio', url: '#portfolio' }, { label: 'Sobre', url: '#sobre' }, { label: 'Contato', url: '#contato' } ], socialLinks: [ { icon: 'instagram', url: '#' }, { icon: 'facebook', url: '#' }, { icon: 'linkedin', url: '#' }, { icon: 'twitter', url: '#' } ] }; function portfolioApp() { return { isAdmin: false, showLoginModal: false, adminPassword: '', loginError: '', whatsappNumber: '5599988168488', content: {}, get whatsappLink() { return `https://wa.me/${this.whatsappNumber}?text=Olá!%20Vi%20seu%20trabalho%20e%20gostaria%20de%20pedir%20um%20orçamento.%20Pode%20me%20ajudar?`; }, whatsappLinkWithMessage(service) { const message = `Olá! Quero um orçamento para ${service}. Pode me explicar como funciona?`; return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(message)}`; }, init() { // Load from localStorage or use default const saved = localStorage.getItem('portfolioContent'); if (saved) { try { this.content = JSON.parse(saved); } catch (e) { this.content = JSON.parse(JSON.stringify(defaultContent)); } } else { this.content = JSON.parse(JSON.stringify(defaultContent)); } // Initialize Lucide icons this.$nextTick(() => { lucide.createIcons(); this.initScrollReveal(); }); // Watch for changes and re-render icons this.$watch('content', () => { this.$nextTick(() => { lucide.createIcons(); }); }, { deep: true }); }, initScrollReveal() { const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } }); }, { threshold: 0.1 }); document.querySelectorAll('.scroll-reveal').forEach(el => { observer.observe(el); }); }, toggleAdminMode() { if (this.isAdmin) { this.logout(); } else { this.showLoginModal = true; this.adminPassword = ''; this.loginError = ''; } }, checkPassword() { if (this.adminPassword === 'admin123') { this.isAdmin = true; this.showLoginModal = false; document.body.classList.add('admin-mode'); this.makeContentEditable(true); } else { this.loginError = 'Senha incorreta. Tente novamente.'; } }, logout() { this.isAdmin = false; document.body.classList.remove('admin-mode'); this.makeContentEditable(false); }, makeContentEditable(editable) { document.querySelectorAll('.editable').forEach(el => { el.contentEditable = editable; }); }, updateContent(key, event) { if (!this.isAdmin) return; this.content[key] = event.target.innerText; this.saveToLocalStorage(); }, updateService(index, field, event) { if (!this.isAdmin) return; this.content.services[index][field] = event.target.value || event.target.innerText; this.saveToLocalStorage(); }, addNewService() { this.content.services.push({ icon: 'sparkles', gradient: 'from-purple-600 to-purple-800', title: 'Novo Serviço', description: 'Descrição do novo serviço...', image: '' }); this.saveToLocalStorage(); }, deleteService(index) { if (confirm('Tem certeza que deseja excluir este serviço?')) { this.content.services.splice(index, 1); this.saveToLocalStorage(); } }, updateGalleryItem(index, field, event) { if (!this.isAdmin) return; this.content.gallery[index][field] = event.target.value || event.target.innerText; this.saveToLocalStorage(); }, addNewGalleryItem() { this.content.gallery.push({ image: 'https://via.placeholder.com/600x600/1a1a25/8b5cf6?text=Novo+Trabalho', category: 'Categoria', title: 'Novo Trabalho' }); this.saveToLocalStorage(); }, deleteGalleryItem(index) { if (confirm('Tem certeza que deseja excluir este item?')) { this.content.gallery.splice(index, 1); this.saveToLocalStorage(); } }, updateStat(index, field, event) { if (!this.isAdmin) return; this.content.stats[index][field] = event.target.innerText; this.saveToLocalStorage(); }, addNewStat() { this.content.stats.push({ value: '0', label: 'Nova Estatística' }); this.saveToLocalStorage(); }, deleteStat(index) { if (confirm('Tem certeza que deseja excluir esta estatística?')) { this.content.stats.splice(index, 1); this.saveToLocalStorage(); } }, updateAboutTag(index, event) { if (!this.isAdmin) return; this.content.aboutTags[index] = event.target.innerText; this.saveToLocalStorage(); }, addNewAboutTag() { this.content.aboutTags.push('Nova Tag'); this.saveToLocalStorage(); }, deleteAboutTag(index) { this.content.aboutTags.splice(index, 1); this.saveToLocalStorage(); }, addNewFooterLink() { const label = prompt('Nome do link:'); const url = prompt('URL do link (ex: #servicos ou https://...):'); if (label && url) { this.content.footerLinks.push({ label, url }); this.saveToLocalStorage(); } }, deleteFooterLink(index) { this.content.footerLinks.splice(index, 1); this.saveToLocalStorage(); }, addNewSocialLink() { const icon = prompt('Ícone (instagram, facebook, linkedin, twitter, youtube, etc):'); const url = prompt('URL da rede social:'); if (icon && url) { this.content.socialLinks.push({ icon, url }); this.saveToLocalStorage(); } }, deleteSocialLink(index) { this.content.socialLinks.splice(index, 1); this.saveToLocalStorage(); }, saveToLocalStorage() { localStorage.setItem('portfolioContent', JSON.stringify(this.content)); alert('Alterações salvas com sucesso!'); }, exportData() { const dataStr = JSON.stringify(this.content, null, 2); const dataBlob = new Blob([dataStr], { type: 'application/json' }); const url = URL.createObjectURL(dataBlob); const link = document.createElement('a'); link.href = url; link.download = 'portfolio-data-backup.json'; link.click(); URL.revokeObjectURL(url); }, resetToDefault() { if (confirm('⚠️ ATENÇÃO: Isso apagará TODAS as suas alterações e restaurará o conteúdo padrão. Deseja continuar?')) { localStorage.removeItem('portfolioContent'); this.content = JSON.parse(JSON.stringify(defaultContent)); alert('Conteúdo restaurado para o padrão!'); } } }; } </script> </body> </html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Digital & IA - Portfólio Profissional</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#0a0a0f',
+                            800: '#12121a',
+                            700: '#1a1a25',
+                            600: '#252535',
+                        },
+                        accent: {
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'gradient': 'gradient 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%);
+            min-height: 100vh;
+        }
+        
+        .glass {
+            background: rgba(26, 26, 37, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-strong {
+            background: rgba(18, 18, 26, 0.95);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, #1a1a25 0%, #252535 100%);
+        }
+        
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        
+        .glow {
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.3),
+                        0 0 80px rgba(236, 72, 153, 0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.4);
+        }
+        
+        /* Estilos apenas visíveis no modo admin */
+        .admin-only {
+            display: none !important;
+        }
+        
+        .admin-mode .admin-only {
+            display: flex !important;
+        }
+        
+        .admin-mode .admin-only-inline {
+            display: inline-flex !important;
+        }
+        
+        .admin-mode .admin-only-block {
+            display: block !important;
+        }
+        
+        .admin-mode .admin-only-grid {
+            display: grid !important;
+        }
+        
+        /* Elementos editáveis - só no modo admin */
+        .editable {
+            border: 2px dashed transparent;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+        
+        .admin-mode .editable {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+            cursor: text;
+        }
+        
+        .admin-mode .editable:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+        
+        /* Inputs de edição de imagem - só no modo admin */
+        .image-edit-input {
+            display: none;
+        }
+        
+        .admin-mode .image-edit-input {
+            display: block;
+        }
+        
+        .whatsapp-float {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="text-gray-100 overflow-x-hidden" x-data="portfolioApp()" x-init="init()">
+    
+    <!-- Background Effects -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="orb w-96 h-96 bg-purple-600 top-0 left-0"></div>
+        <div class="orb w-80 h-80 bg-pink-600 top-1/3 right-0" style="animation-delay: -2s;"></div>
+        <div class="orb w-72 h-72 bg-cyan-600 bottom-0 left-1/3" style="animation-delay: -4s;"></div>
+        <div class="absolute inset-0 bg-grid"></div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div x-show="showLoginModal" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+         style="display: none;">
+        <div class="glass-strong rounded-2xl p-8 w-full max-w-md mx-4" @click.away="showLoginModal = false">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
+                    <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold gradient-text">Acesso Administrativo</h3>
+                    <p class="text-sm text-gray-400">Apenas administradores podem editar</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Senha de Administrador</label>
+                    <input type="password" 
+                           x-model="adminPassword" 
+                           @keyup.enter="checkPassword()"
+                           class="w-full px-4 py-3 rounded-xl bg-dark-700 border border-dark-600 text-white placeholder-gray-500"
+                           placeholder="Digite a senha">
+                </div>
+                <p x-show="loginError" x-text="loginError" class="text-red-400 text-sm"></p>
+                <button @click="checkPassword()" 
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:opacity-90 transition">
+                    <i data-lucide="log-in" class="w-5 h-5 inline mr-2"></i>
+                    Entrar como Admin
+                </button>
+                <button @click="showLoginModal = false" 
+                        class="w-full py-3 rounded-xl border border-dark-600 text-gray-400 hover:text-white transition">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Fixed - só aparece no modo admin) -->
+    <div x-show="isAdmin" 
+         x-transition
+         class="admin-only fixed top-20 right-4 z-40 glass-strong rounded-xl p-4 space-y-3 w-72"
+         style="display: none;">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b border-white/10">
+            <i data-lucide="shield-check" class="w-5 h-5 text-green-400"></i>
+            <span class="font-semibold text-green-400">Modo Administrador Ativo</span>
+        </div>
+        
+        <div class="text-xs text-gray-400 space-y-2">
+            <p class="flex items-center gap-2">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-purple-400"></i>
+                Clique em qualquer texto para editar
+            </p>
+            <p class="flex items-center gap-2">
+                <i data-lucide="image" class="w-4 h-4 text-cyan-400"></i>
+                Campos de URL aparecerão abaixo das imagens
+            </p>
+        </div>
+        
+        <div class="space-y-2 pt-3 border-t border-white/10">
+            <button @click="addNewService()" class="admin-only w-full py-2 px-3 rounded-lg bg-purple-600/20 border border-purple-500/50 text-purple-300 text-sm items-center justify-center gap-2 hover:bg-purple-600/30 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Adicionar Serviço
+            </button>
+            <button @click="addNewGalleryItem()" class="admin-only w-full py-2 px-3 rounded-lg bg-cyan-600/20 border border-cyan-500/50 text-cyan-300 text-sm items-center justify-center gap-2 hover:bg-cyan-600/30 transition">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                Adicionar à Galeria
+            </button>
+            <button @click="addNewStat()" class="admin-only w-full py-2 px-3 rounded-lg bg-pink-600/20 border border-pink-500/50 text-pink-300 text-sm items-center justify-center gap-2 hover:bg-pink-600/30 transition">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                Adicionar Estatística
+            </button>
+        </div>
+        
+        <div class="space-y-2 pt-3 border-t border-white/10">
+            <button @click="saveToLocalStorage()" class="w-full py-2 px-3 rounded-lg bg-green-600/20 border border-green-500/50 text-green-300 text-sm items-center justify-center gap-2 hover:bg-green-600/30 transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Salvar Alterações
+            </button>
+            <button @click="exportData()" class="admin-only w-full py-2 px-3 rounded-lg bg-blue-600/20 border border-blue-500/50 text-blue-300 text-sm items-center justify-center gap-2 hover:bg-blue-600/30 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar Dados
+            </button>
+        </div>
+        
+        <div class="pt-3 border-t border-white/10">
+            <button @click="resetToDefault()" class="w-full py-2 px-3 rounded-lg bg-red-600/20 border border-red-500/50 text-red-300 text-sm items-center justify-center gap-2 hover:bg-red-600/30 transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Restaurar Padrão
+            </button>
+            <button @click="logout()" class="w-full mt-2 py-2 px-3 rounded-lg border border-dark-600 text-gray-400 text-sm hover:text-white hover:bg-white/5 transition">
+                <i data-lucide="log-out" class="w-4 h-4 inline mr-2"></i>
+                Sair do Modo Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Toggle Button -->
+    <button @click="toggleAdminMode()" 
+            class="fixed top-4 right-4 z-50 p-3 rounded-full glass hover:bg-purple-600/20 transition-all duration-300 group"
+            :class="isAdmin ? 'bg-purple-600/30' : ''"
+            title="Acesso Administrativo">
+        <i data-lucide="settings" class="w-5 h-5 text-gray-400 group-hover:text-purple-400" :class="isAdmin ? 'text-purple-400' : ''"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-30 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold editable" contenteditable="false" @blur="updateContent('brandName', $event)" x-text="content.brandName"></span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#servicos" class="text-gray-400 hover:text-white transition">Serviços</a>
+                    <a href="#portfolio" class="text-gray-400 hover:text-white transition">Portfólio</a>
+                    <a href="#sobre" class="text-gray-400 hover:text-white transition">Sobre</a>
+                    <a href="#contato" class="px-5 py-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium hover:shadow-lg hover:shadow-purple-500/30 transition">
+                        Contato
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 px-4">
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8 scroll-reveal">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span class="text-sm text-gray-300 editable" contenteditable="false" @blur="updateContent('heroBadge', $event)" x-text="content.heroBadge"></span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight scroll-reveal" style="transition-delay: 0.1s;">
+                <span class="editable" contenteditable="false" @blur="updateContent('heroTitle1', $event)" x-text="content.heroTitle1"></span>
+                <span class="gradient-text editable" contenteditable="false" @blur="updateContent('heroTitle2', $event)" x-text="content.heroTitle2"></span>
+            </h1>
+            
+            <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10 scroll-reveal editable" 
+               style="transition-delay: 0.2s;"
+               contenteditable="false" 
+               @blur="updateContent('heroSubtitle', $event)" 
+               x-text="content.heroSubtitle"></p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 scroll-reveal" style="transition-delay: 0.3s;">
+                <a :href="whatsappLink" 
+                   target="_blank"
+                   class="group px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold text-lg flex items-center gap-3 hover:shadow-xl hover:shadow-green-500/30 transition-all duration-300 hover:-translate-y-1">
+                    <i data-lucide="message-circle" class="w-6 h-6"></i>
+                    <span class="editable" contenteditable="false" @blur="updateContent('heroCta', $event)" x-text="content.heroCta"></span>
+                </a>
+                <a href="#servicos" 
+                   class="px-8 py-4 rounded-full border border-white/20 text-white font-semibold text-lg flex items-center gap-3 hover:bg-white/5 transition-all duration-300">
+                    <span class="editable" contenteditable="false" @blur="updateContent('heroCta2', $event)" x-text="content.heroCta2"></span>
+                    <i data-lucide="arrow-down" class="w-5 h-5"></i>
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 scroll-reveal" style="transition-delay: 0.4s;">
+                <template x-for="(stat, index) in content.stats" :key="index">
+                    <div class="glass rounded-2xl p-6 text-center relative group">
+                        <!-- Botão excluir - só visível no modo admin -->
+                        <button @click="deleteStat(index)" class="admin-only absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white items-center justify-center hover:bg-red-600 transition z-10">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                        <div class="text-3xl sm:text-4xl font-bold gradient-text mb-2 editable" contenteditable="false" @blur="updateStat(index, 'value', $event)" x-text="stat.value"></div>
+                        <div class="text-sm text-gray-400 editable" contenteditable="false" @blur="updateStat(index, 'label', $event)" x-text="stat.label"></div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="servicos" class="relative py-24 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <span class="inline-block px-4 py-2 rounded-full glass text-purple-400 text-sm font-medium mb-4 editable" contenteditable="false" @blur="updateContent('servicesBadge', $event)" x-text="content.servicesBadge"></span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 editable" contenteditable="false" @blur="updateContent('servicesTitle', $event)" x-text="content.servicesTitle"></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto editable" contenteditable="false" @blur="updateContent('servicesSubtitle', $event)" x-text="content.servicesSubtitle"></p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <template x-for="(service, index) in content.services" :key="index">
+                    <div class="gradient-border rounded-2xl p-8 card-hover relative group scroll-reveal" :style="`transition-delay: ${index * 0.1}s`">
+                        <!-- Botão excluir - só visível no modo admin -->
+                        <button @click="deleteService(index)" class="admin-only absolute top-4 right-4 w-8 h-8 rounded-full bg-red-500/20 border border-red-50
