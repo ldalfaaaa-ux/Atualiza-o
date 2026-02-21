@@ -3,212 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Studio Visual | Design Premium & IA</title>
+    <title>Studio Visual | Painel Administrativo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #e5e7eb; }
-        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
-        .grad-text { background: linear-gradient(90deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        [contenteditable="true"] { border-bottom: 1px dashed #4b5563; outline: none; transition: all 0.3s; }
-        [contenteditable="true"]:focus { border-bottom: 1px solid #8b5cf6; background: rgba(139, 92, 246, 0.05); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020203; color: #f8fafc; }
+        .glass-card { background: rgba(15, 15, 20, 0.6); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .btn-grad { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        [contenteditable="true"] { border-bottom: 1px dashed #6366f1; outline: none; }
+        [x-cloak] { display: none !important; }
     </style>
 </head>
-<body x-data="portfolioApp()" x-init="init()">
+<body x-data="studioApp()" x-init="init()">
 
-    <nav class="fixed w-full z-50 glass px-6 py-4 flex justify-between items-center">
+    <nav class="fixed w-full z-50 bg-[#020203]/80 backdrop-blur-md border-b border-white/5 px-6 py-4 flex justify-between items-center">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-500 rounded-lg flex items-center justify-center">
-                <i class="fas fa-bolt text-white"></i>
+            <div class="w-10 h-10 btn-grad rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-layer-group text-white"></i>
             </div>
-            <span class="text-xl font-extrabold tracking-tighter text-white" contenteditable="isAdmin" @blur="updateField('brandName', $event.target.innerText)" x-text="content.brandName"></span>
+            <span class="text-xl font-extrabold tracking-tight" contenteditable="isAdmin" @blur="updateField('brandName', $event.target.innerText)" x-text="data.brandName"></span>
         </div>
-        <div class="flex gap-4">
-            <button @click="showLogin = true" x-show="!isAdmin" class="text-xs text-gray-500 hover:text-white transition">Acesso Restrito</button>
-            <button @click="logout()" x-show="isAdmin" class="text-xs text-red-400 hover:text-red-300 transition">Sair do Painel</button>
-            <a :href="'https://wa.me/5599988168488'" class="bg-white text-black px-5 py-2 rounded-full text-sm font-bold hover:bg-gray-200 transition">Orçamento</a>
+        <div class="flex items-center gap-4">
+            <button @click="showLogin = true" x-show="!isAdmin" class="text-xs text-gray-500 hover:text-white transition">Admin</button>
+            <button @click="logout()" x-show="isAdmin" class="bg-red-500/10 text-red-500 px-3 py-1 rounded-md text-xs font-bold">Sair</button>
+            <a :href="'https://wa.me/5599988168488?text=' + encodeURIComponent(data.waMessage)" class="btn-grad text-white px-5 py-2 rounded-full text-sm font-bold">Orçamento</a>
         </div>
     </nav>
 
-    <section class="relative min-h-[80vh] flex items-center justify-center pt-24 overflow-hidden">
-        <div class="absolute inset-0 z-0">
-            <img :src="content.heroImg" class="w-full h-full object-cover opacity-40 scale-105" @click="if(isAdmin) changeImg('heroImg')">
-            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/80 to-[#050505]"></div>
-        </div>
-        <div class="relative z-10 text-center px-6">
-            <h1 class="text-5xl md:text-8xl font-extrabold text-white mb-6 leading-none" contenteditable="isAdmin" @blur="updateField('heroTitle', $event.target.innerText)" x-text="content.heroTitle"></h1>
-            <p class="text-gray-400 text-lg md:text-2xl max-w-3xl mx-auto mb-10 font-light" contenteditable="isAdmin" @blur="updateField('heroSub', $event.target.innerText)" x-text="content.heroSub"></p>
+    <section class="pt-40 pb-20 px-6 text-center">
+        <h1 class="text-5xl md:text-7xl font-extrabold mb-6" contenteditable="isAdmin" @blur="updateField('heroTitle', $event.target.innerText)" x-text="data.heroTitle"></h1>
+        <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10" contenteditable="isAdmin" @blur="updateField('heroDesc', $event.target.innerText)" x-text="data.heroDesc"></p>
+        
+        <div class="flex justify-center gap-4">
+            <template x-for="(social, index) in data.socials" :key="index">
+                <div class="relative group">
+                    <a :href="social.url" target="_blank" class="w-12 h-12 glass-card rounded-2xl flex items-center justify-center hover:border-indigo-500 hover:text-indigo-400 transition-all">
+                        <i :class="social.icon"></i>
+                    </a>
+                    <button x-show="isAdmin" @click="removeSocial(index)" class="absolute -top-2 -right-2 bg-red-600 w-5 h-5 rounded-full text-[10px] flex items-center justify-center hover:bg-red-500 transition">✕</button>
+                </div>
+            </template>
+            <button x-show="isAdmin" @click="addSocial()" class="w-12 h-12 border-2 border-dashed border-gray-800 rounded-2xl flex items-center justify-center text-gray-600 hover:border-indigo-500 hover:text-indigo-500">
+                <i class="fas fa-plus"></i>
+            </button>
         </div>
     </section>
 
-    <section class="px-6 py-20 max-w-7xl mx-auto">
-        <div class="flex justify-between items-end mb-12">
-            <div>
-                <h2 class="text-3xl font-bold text-white uppercase tracking-widest">Nossos Serviços</h2>
-                <div class="h-1 w-20 bg-purple-600 mt-2"></div>
-            </div>
-            <button x-show="isAdmin" @click="addService()" class="bg-purple-600/20 text-purple-400 border border-purple-600/30 px-4 py-2 rounded-md hover:bg-purple-600 hover:text-white transition"><i class="fas fa-plus mr-2"></i>Novo Serviço</button>
+    <section class="max-w-7xl mx-auto px-6 py-20">
+        <div class="flex justify-between items-center mb-12">
+            <h2 class="text-3xl font-bold">Serviços Disponíveis</h2>
+            <button x-show="isAdmin" @click="addService()" class="text-sm bg-indigo-500/20 text-indigo-400 px-4 py-2 rounded-lg border border-indigo-500/30">Novo Serviço</button>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <template x-for="(service, index) in content.services" :key="index">
-                <div class="glass p-8 rounded-3xl group relative hover:border-purple-500/50 transition-all duration-500">
-                    <button x-show="isAdmin" @click="removeService(index)" class="absolute top-4 right-4 text-gray-600 hover:text-red-500 transition"><i class="fas fa-trash"></i></button>
-                    <div class="text-4xl mb-6 text-purple-500"><i :class="service.icon"></i></div>
-                    <h3 class="text-xl font-bold text-white mb-3" contenteditable="isAdmin" @blur="updateService(index, 'title', $event.target.innerText)" x-text="service.title"></h3>
-                    <p class="text-gray-400 text-sm leading-relaxed mb-6" contenteditable="isAdmin" @blur="updateService(index, 'desc', $event.target.innerText)" x-text="service.desc"></p>
-                    <a :href="'https://wa.me/5599988168488?text=Olá! Quero orçamento para: ' + service.title" class="text-white font-bold text-xs uppercase tracking-widest flex items-center gap-2 hover:gap-4 transition-all">Pedir Agora <i class="fas fa-arrow-right text-purple-500"></i></a>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <template x-for="(s, index) in data.services" :key="index">
+                <div class="glass-card p-8 rounded-3xl relative group">
+                    <button x-show="isAdmin" @click="removeService(index)" class="absolute top-4 right-4 text-gray-700 hover:text-red-500 transition"><i class="fas fa-trash"></i></button>
+                    <div class="text-3xl text-indigo-500 mb-4"><i :class="s.icon"></i></div>
+                    <h3 class="text-xl font-bold mb-2" contenteditable="isAdmin" @blur="updateService(index, 'title', $event.target.innerText)" x-text="s.title"></h3>
+                    <p class="text-gray-400 mb-6" contenteditable="isAdmin" @blur="updateService(index, 'desc', $event.target.innerText)" x-text="s.desc"></p>
+                    <a :href="'https://wa.me/5599988168488?text=' + encodeURIComponent(data.waMessage + ' sobre ' + s.title)" class="text-sm font-bold text-indigo-400 uppercase tracking-widest hover:text-indigo-300 transition">Consultar Valor →</a>
                 </div>
             </template>
         </div>
     </section>
 
-    <section class="px-6 py-20 bg-[#080808]">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex justify-between items-center mb-12">
-                <h2 class="text-3xl font-bold text-white">Trabalhos Realistas</h2>
-                <button x-show="isAdmin" @click="addGallery()" class="text-sm bg-blue-600/20 text-blue-400 border border-blue-600/30 px-4 py-2 rounded-md hover:bg-blue-600 hover:text-white transition">Adicionar Imagem</button>
-            </div>
-            <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-                <template x-for="(img, index) in content.gallery" :key="index">
-                    <div class="relative group overflow-hidden rounded-2xl">
-                        <img :src="img" class="w-full hover:scale-110 transition duration-700" @click="if(isAdmin) changeGalleryImg(index)">
-                        <button x-show="isAdmin" @click="removeGallery(index)" class="absolute top-2 right-2 bg-black/50 p-2 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition"><i class="fas fa-times"></i></button>
-                    </div>
-                </template>
-            </div>
-        </div>
-    </section>
+    <div x-show="isAdmin" class="max-w-xl mx-auto mb-20 p-8 border border-indigo-500/30 rounded-3xl bg-indigo-500/5">
+        <h3 class="text-xl font-bold mb-4 text-indigo-400"><i class="fas fa-user-shield mr-2"></i> Configurações do WhatsApp</h3>
+        <label class="block text-xs uppercase text-gray-500 mb-2 font-bold">Mensagem Automática (Pre-view)</label>
+        <textarea x-model="data.waMessage" @input="save()" class="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-gray-300 focus:border-indigo-500 outline-none h-24"></textarea>
+        <p class="mt-2 text-[10px] text-gray-500">Essa mensagem aparecerá pronta para o cliente quando ele clicar em qualquer botão do site.</p>
+    </div>
 
-    <a href="https://wa.me/5599988168488" class="fixed bottom-8 right-8 w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white text-3xl shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:scale-110 transition-transform z-50">
-        <i class="fab fa-whatsapp"></i>
-    </a>
-
-    <footer class="py-20 text-center border-t border-white/5">
-        <p class="text-gray-500 text-sm mb-4" contenteditable="isAdmin" @blur="updateField('footerText', $event.target.innerText)" x-text="content.footerText"></p>
-        <div class="flex justify-center gap-6 text-gray-400">
-            <i class="fab fa-instagram hover:text-white transition cursor-pointer"></i>
-            <i class="fab fa-behance hover:text-white transition cursor-pointer"></i>
-            <i class="fab fa-dribbble hover:text-white transition cursor-pointer"></i>
-        </div>
-    </footer>
-
-    <div x-show="showLogin" class="fixed inset-0 bg-black/90 flex items-center justify-center z-[100] p-6 backdrop-blur-md" x-cloak>
-        <div class="glass p-10 rounded-3xl w-full max-w-md">
-            <h2 class="text-2xl font-bold text-white mb-6 text-center">Painel de Administração</h2>
+    <div x-show="showLogin" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/90 backdrop-blur-sm">
+        <div class="glass-card p-10 rounded-[40px] w-full max-w-sm border-white/10">
+            <h2 class="text-2xl font-bold text-center mb-8">Login Administrativo</h2>
             <div class="space-y-4">
-                <input type="text" x-model="loginForm.user" placeholder="Usuário" class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 focus:border-purple-500 outline-none transition">
-                <input type="password" x-model="loginForm.pass" placeholder="Senha" class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 focus:border-purple-500 outline-none transition">
-                <button @click="login()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold py-3 rounded-xl hover:shadow-[0_0_15px_rgba(139,92,246,0.4)] transition">Entrar</button>
+                <input type="text" x-model="auth.user" placeholder="Usuário" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-indigo-500 transition">
+                <input type="password" x-model="auth.pass" placeholder="Senha" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-indigo-500 transition">
+                <button @click="login()" class="w-full btn-grad text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-600/20">Acessar Painel</button>
                 <button @click="showLogin = false" class="w-full text-gray-500 text-sm">Cancelar</button>
             </div>
         </div>
     </div>
 
     <script>
-        function portfolioApp() {
+        function studioApp() {
             return {
                 isAdmin: false,
                 showLogin: false,
-                loginForm: { user: '', pass: '' },
-                content: {
+                auth: { user: '', pass: '' },
+                data: {
                     brandName: 'Studio Visual',
-                    heroTitle: 'Design Sem Limites.',
-                    heroSub: 'Transformamos conceitos complexos em arte visual através de inteligência artificial de ponta e design estratégico.',
-                    heroImg: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1920',
-                    footerText: '© 2026 Studio Visual - Todos os direitos reservados.',
-                    services: [
-                        { title: 'Geração de Imagens IA', desc: 'Artes realistas criadas a partir de prompts avançados para qualquer nicho.', icon: 'fas fa-wand-magic-sparkles' },
-                        { title: 'Melhoria de Qualidade', desc: 'Restauração e upscale 4K de imagens antigas ou com baixa definição.', icon: 'fas fa-expand' },
-                        { title: 'Logomarcas', desc: 'Identidade visual única que conecta sua marca ao público certo.', icon: 'fas fa-pen-nib' },
-                        { title: 'Imagens para Grupos', desc: 'Criação de banners e artes de engajamento para WhatsApp e Discord.', icon: 'fas fa-users' }
+                    heroTitle: 'Criação Visual de Alto Nível',
+                    heroDesc: 'Especialistas em Inteligência Artificial, Logomarcas e Melhoria de Imagem.',
+                    waMessage: 'Olá Guilherme! Vi seu portfólio e gostaria de um orçamento para um trabalho.',
+                    socials: [
+                        { icon: 'fab fa-instagram', url: 'https://instagram.com' },
+                        { icon: 'fab fa-facebook', url: 'https://facebook.com' }
                     ],
-                    gallery: [
-                        'https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=800',
-                        'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800',
-                        'https://images.unsplash.com/photo-1614728263952-84ea256f9679?q=80&w=800'
+                    services: [
+                        { title: 'Geração de Imagens IA', desc: 'Artes exclusivas criadas por IA.', icon: 'fas fa-wand-magic-sparkles' },
+                        { title: 'Melhoria de Qualidade', desc: 'Restauração e Upscaling profissional.', icon: 'fas fa-highlighter' }
                     ]
                 },
 
                 init() {
-                    const saved = localStorage.getItem('studio_portfolio_db');
-                    if (saved) this.content = JSON.parse(saved);
-                    this.isAdmin = sessionStorage.getItem('isAdmin') === 'true';
+                    const saved = localStorage.getItem('studio_visual_v2');
+                    if (saved) this.data = JSON.parse(saved);
+                    this.isAdmin = sessionStorage.getItem('studio_admin') === 'true';
                 },
 
                 save() {
-                    localStorage.setItem('studio_portfolio_db', JSON.stringify(this.content));
+                    localStorage.setItem('studio_visual_v2', JSON.stringify(this.data));
                 },
 
                 login() {
-                    if (this.loginForm.user === 'admin' && this.loginForm.pass === '84507062') {
+                    if (this.auth.user === 'admin' && this.auth.pass === '84507062') {
                         this.isAdmin = true;
                         this.showLogin = false;
-                        sessionStorage.setItem('isAdmin', 'true');
-                        alert('Acesso Concedido. Você já pode editar os textos clicando neles!');
+                        sessionStorage.setItem('studio_admin', 'true');
+                        alert('Painel Liberado! Você pode adicionar redes sociais e editar os textos agora.');
                     } else {
-                        alert('Credenciais incorretas!');
+                        alert('Dados inválidos!');
                     }
                 },
 
                 logout() {
                     this.isAdmin = false;
-                    sessionStorage.removeItem('isAdmin');
+                    sessionStorage.removeItem('studio_admin');
                 },
 
-                updateField(field, value) {
-                    this.content[field] = value;
-                    this.save();
-                },
-
-                updateService(index, field, value) {
-                    this.content.services[index][field] = value;
-                    this.save();
-                },
+                updateField(field, val) { this.data[field] = val; this.save(); },
+                
+                updateService(idx, field, val) { this.data.services[idx][field] = val; this.save(); },
 
                 addService() {
-                    this.content.services.push({ title: 'Novo Serviço', desc: 'Clique aqui para descrever o novo serviço...', icon: 'fas fa-star' });
+                    this.data.services.push({ title: 'Título do Serviço', desc: 'Descrição do serviço...', icon: 'fas fa-star' });
                     this.save();
                 },
 
-                removeService(index) {
-                    if(confirm('Remover este serviço?')) {
-                        this.content.services.splice(index, 1);
+                removeService(idx) { if(confirm('Excluir este serviço?')) { this.data.services.splice(idx, 1); this.save(); } },
+
+                addSocial() {
+                    const url = prompt('Cole o link da rede social:');
+                    const icon = prompt('Ícone FontAwesome (Ex: fab fa-youtube, fab fa-tiktok, fab fa-twitter):', 'fab fa-link');
+                    if(url && icon) {
+                        this.data.socials.push({ icon, url });
                         this.save();
                     }
                 },
 
-                changeImg(field) {
-                    let url = prompt('Cole a URL da nova imagem realista:', this.content[field]);
-                    if(url) {
-                        this.content[field] = url;
-                        this.save();
-                    }
-                },
-
-                addGallery() {
-                    let url = prompt('Cole a URL da imagem para a galeria:');
-                    if(url) {
-                        this.content.gallery.push(url);
-                        this.save();
-                    }
-                },
-
-                removeGallery(index) {
-                    this.content.gallery.splice(index, 1);
-                    this.save();
-                },
-
-                changeGalleryImg(index) {
-                    let url = prompt('Mudar URL da imagem:', this.content.gallery[index]);
-                    if(url) {
-                        this.content.gallery[index] = url;
-                        this.save();
-                    }
-                }
+                removeSocial(idx) { this.data.socials.splice(idx, 1); this.save(); }
             }
         }
     </script>
